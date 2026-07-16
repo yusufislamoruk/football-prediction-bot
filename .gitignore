@@ -1,0 +1,7 @@
+.venv/
+__pycache/
+*.pyc
+.pytest_cache/
+data/processed/
+mlruns/
+models/
