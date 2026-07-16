@@ -1,0 +1,9 @@
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  leagues:
+    premier_league: "E0"
+    bundesliga: "D1"
+    serie_a: "I1"
+    la_liga: "SP1"
+    super_lig: "T1"
