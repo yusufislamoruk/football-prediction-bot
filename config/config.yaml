@@ -7,3 +7,27 @@ data:
     serie_a: "I1"
     la_liga: "SP1"
     super_lig: "T1"
+  raw_keep_columns:
+    - Date
+    - Time
+    - HomeTeam
+    - AwayTeam
+    - FTHG      # full-time home goals
+    - FTAG      # full-time away goals
+    - FTR       # full-time result (H/D/A)
+    - HTHG      # half-time goals...
+    - HTAG
+    - HTR
+    - HS        # shots
+    - AS
+    - HST       # shots on target
+    - AST
+    - HC        # corners
+    - AC
+    - HY        # yellow cards
+    - AY
+    - HR        # red cards
+    - AR
+    - B365H     # Bet365 odds — primary odds source (roadmap 7.1)
+    - B365D
+    - B365A
