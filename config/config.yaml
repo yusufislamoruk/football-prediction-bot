@@ -7,6 +7,7 @@ data:
     serie_a: "I1"
     la_liga: "SP1"
     super_lig: "T1"
+    ligue_1: "F1"
   raw_keep_columns:
     - Date
     - Time
