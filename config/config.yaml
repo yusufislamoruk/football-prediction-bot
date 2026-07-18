@@ -40,3 +40,6 @@ features:
     home_advantage: 80
   form:
     window: 5
+model:
+  test_size: 0.2
+  random_state: 42
