@@ -31,8 +31,8 @@ def test_total_rating_is_conserved():
 
 
 def test_upset_win_moves_more_points():
-    upset_home, _ = update_ratings(1400, 1700, "H", 20, 80)    # sürpriz
-    normal_home, _ = update_ratings(1700, 1400, "H", 20, 80)   # beklenen
+    upset_home, _ = update_ratings(1400, 1700, "H", 20, 80)    # upset win
+    normal_home, _ = update_ratings(1700, 1400, "H", 20, 80)   # expected win
     assert (upset_home - 1400) > (normal_home - 1700)
 
 
@@ -68,8 +68,8 @@ def test_second_match_sees_updated_ratings():
         ("2024-08-01", "lig", "A", "B", "H"),
         ("2024-08-08", "lig", "B", "A", "H"),
     ]), ELO_CFG)
-    assert out.iloc[1]["home_elo"] == 1490   # B ilk maçı kaybetti
-    assert out.iloc[1]["away_elo"] == 1510   # A kazanmıştı
+    assert out.iloc[1]["home_elo"] == 1490   # B lost the first match
+    assert out.iloc[1]["away_elo"] == 1510   # A won it
 
 
 def test_leagues_are_isolated():
@@ -77,13 +77,13 @@ def test_leagues_are_isolated():
         ("2024-08-01", "lig1", "A", "B", "H"),
         ("2024-08-08", "lig2", "A", "B", "A"),
     ]), ELO_CFG)
-    assert out.iloc[1]["home_elo"] == 1500   # lig2'deki A, lig1'den puan taşımaz
+    assert out.iloc[1]["home_elo"] == 1500   # A in lig2 carries no points from lig1
 
 
 def test_unsorted_input_is_sorted_by_date():
     out = add_elo_features(_matches([
-        ("2024-08-08", "lig", "B", "A", "H"),   # geç maç önce listelenmiş
+        ("2024-08-08", "lig", "B", "A", "H"),   # later match listed first
         ("2024-08-01", "lig", "A", "B", "H"),
     ]), ELO_CFG)
-    assert out.iloc[0]["HomeTeam"] == "A"       # erken maç başa geçmeli
+    assert out.iloc[0]["HomeTeam"] == "A"       # earlier match must come first
     assert out.iloc[0]["home_elo"] == 1500

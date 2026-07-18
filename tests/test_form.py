@@ -20,20 +20,20 @@ def test_first_match_has_no_form():
 
 def test_form_averages_prior_matches_only():
     out = add_form_features(_matches([
-        ("2024-08-01", "lig", "A", "B", 2, 0, "H"),   # A: galibiyet (3p, 2-0)
-        ("2024-08-08", "lig", "C", "A", 1, 1, "D"),   # A: beraberlik (1p, 1-1)
-        ("2024-08-15", "lig", "A", "C", 0, 5, "A"),   # A'nın formu = önceki 2 maç
+        ("2024-08-01", "lig", "A", "B", 2, 0, "H"),   # A: win (3 pts, 2-0)
+        ("2024-08-08", "lig", "C", "A", 1, 1, "D"),   # A: draw (1 pt, 1-1)
+        ("2024-08-15", "lig", "A", "C", 0, 5, "A"),   # A's form = previous 2 matches
     ]), window=5)
     third = out.iloc[2]
-    assert third["home_form_points"] == 2.0        # (3+1)/2 — 0-5'lik hezimet dahil değil
+    assert third["home_form_points"] == 2.0        # (3+1)/2 — the 0-5 loss not included
     assert third["home_form_goals_for"] == 1.5     # (2+1)/2
     assert third["home_form_goals_against"] == 0.5 # (0+1)/2
 
 
 def test_window_drops_old_matches():
     out = add_form_features(_matches([
-        ("2024-08-01", "lig", "A", "B", 3, 0, "H"),   # A: galibiyet
-        ("2024-08-08", "lig", "A", "B", 0, 1, "A"),   # A: mağlubiyet
+        ("2024-08-01", "lig", "A", "B", 3, 0, "H"),   # A: win
+        ("2024-08-08", "lig", "A", "B", 0, 1, "A"),   # A: loss
         ("2024-08-15", "lig", "A", "B", 0, 0, "D"),
     ]), window=1)
-    assert out.iloc[2]["home_form_points"] == 0.0   # pencere=1: sadece mağlubiyet görünür
+    assert out.iloc[2]["home_form_points"] == 0.0   # window=1: only the loss is visible
