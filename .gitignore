@@ -4,5 +4,6 @@ __pycache/
 .pytest_cache/
 data/processed/
 data/features
-mlruns/
+mlflow.db
+mlartifacts/
 models/

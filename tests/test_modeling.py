@@ -1,6 +1,7 @@
 """Tests for src.modeling.prepare."""
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.modeling.prepare import (
     FEATURE_COLS,
@@ -56,3 +57,18 @@ def test_naive_baseline_predicts_majority_class():
     y_test = pd.Series(["H", "A", "H", "D"])
     m = naive_baseline_metrics(y_train, y_test)
     assert m["accuracy"] == 0.5  # baseline says "H" every time; 2 of 4 are H
+
+from  src.modeling.train import build_model
+
+def test_build_model_unknown_name_raises():
+    with pytest.raises(ValueError, match="Unknown model name"):
+        build_model("neural_net", 42)
+
+def test_trained_model_outputs_valid_probabilities():
+    X, y = prepare_matrix(_matrix_df(20))
+    model = build_model("decision_tree", 42)
+    model.fit(X, y)
+    proba = model.predict_proba(X)
+    assert proba.shape == (len(X), 3)   # one column per class
+    assert np.allclose(proba.sum(axis=1), 1.0)  # rows are probability distributions
+    
