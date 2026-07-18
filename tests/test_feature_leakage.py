@@ -6,6 +6,7 @@ Features of that match and of all earlier matches must stay identical;only later
 import pandas as pd
 
 from src.features.build_features import build_features
+from src.modeling.prepare import FEATURE_COLS
 
 CFG = {
     "features": {
@@ -13,13 +14,6 @@ CFG = {
         "form": {"window": 5},
     }
 }
-
-FEATURE_COLS = [
-    "home_elo", "away_elo", "elo_diff", 
-    "home_form_points", "home_form_goals_for", "home_form_goals_against",
-    "away_form_points", "away_form_goals_for", "away_form_goals_against",
-    "h2h_matches","h2h_home_win_rate", "h2h_draw_rate",
-]
 
 FLIP_IDX = 2 # the match whose result we alter
 
