@@ -1,4 +1,5 @@
 data:
+  features_dir: "data/features"
   raw_dir: "data/raw"
   processed_dir: "data/processed"
   leagues:
