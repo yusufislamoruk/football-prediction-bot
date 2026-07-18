@@ -36,4 +36,4 @@ features:
   elo:
     start_rating: 1500
     k_factor: 20
-    home_adventage: 80
+    home_advantage: 80
