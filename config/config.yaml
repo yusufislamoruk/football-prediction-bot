@@ -32,3 +32,8 @@ data:
     - B365H     # Bet365 odds — primary odds source (roadmap 7.1)
     - B365D
     - B365A
+features:
+  elo:
+    start_rating: 1500
+    k_factor: 20
+    home_adventage: 80
