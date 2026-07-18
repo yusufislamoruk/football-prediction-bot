@@ -37,3 +37,5 @@ features:
     start_rating: 1500
     k_factor: 20
     home_advantage: 80
+  form:
+    window: 5
