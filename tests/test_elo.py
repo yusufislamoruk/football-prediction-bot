@@ -1,5 +1,6 @@
 """Tests for src.features.elo"""
 import pytest
+import pandas as pd
 
 from src.features.elo import expected_score
 
@@ -44,3 +45,45 @@ def test_home_advantage_shrinks_home_win_reward():
 def test_invalid_result_raises():
     with pytest.raises(ValueError, match="Invalid result"):
         update_ratings(1500, 1500, "X", 20, 80)
+
+from src.features.elo import add_elo_features
+
+ELO_CFG = {"features": {"elo": {"start_rating": 1500, "k_factor": 20, "home_advantage": 0}}}
+
+
+def _matches(rows) -> pd.DataFrame:
+    df = pd.DataFrame(rows, columns=["Date", "league", "HomeTeam", "AwayTeam", "FTR"])
+    df["Date"] = pd.to_datetime(df["Date"])
+    return df
+
+
+def test_first_match_uses_start_rating():
+    out = add_elo_features(_matches([("2024-08-01", "lig", "A", "B", "H")]), ELO_CFG)
+    assert out.iloc[0]["home_elo"] == 1500
+    assert out.iloc[0]["away_elo"] == 1500
+
+
+def test_second_match_sees_updated_ratings():
+    out = add_elo_features(_matches([
+        ("2024-08-01", "lig", "A", "B", "H"),
+        ("2024-08-08", "lig", "B", "A", "H"),
+    ]), ELO_CFG)
+    assert out.iloc[1]["home_elo"] == 1490   # B ilk maçı kaybetti
+    assert out.iloc[1]["away_elo"] == 1510   # A kazanmıştı
+
+
+def test_leagues_are_isolated():
+    out = add_elo_features(_matches([
+        ("2024-08-01", "lig1", "A", "B", "H"),
+        ("2024-08-08", "lig2", "A", "B", "A"),
+    ]), ELO_CFG)
+    assert out.iloc[1]["home_elo"] == 1500   # lig2'deki A, lig1'den puan taşımaz
+
+
+def test_unsorted_input_is_sorted_by_date():
+    out = add_elo_features(_matches([
+        ("2024-08-08", "lig", "B", "A", "H"),   # geç maç önce listelenmiş
+        ("2024-08-01", "lig", "A", "B", "H"),
+    ]), ELO_CFG)
+    assert out.iloc[0]["HomeTeam"] == "A"       # erken maç başa geçmeli
+    assert out.iloc[0]["home_elo"] == 1500
