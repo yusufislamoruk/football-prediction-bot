@@ -39,3 +39,20 @@ def test_split_respects_test_size():
     X_train, X_test, y_train, y_test = split_train_test(X, y, cfg)
     assert len(X_test) == 5
     assert len(X_train) == 15
+
+from src.modeling.evaluate import evaluate_probabilities, naive_baseline_metrics
+
+
+def test_perfect_predictions_score_perfectly():
+    y = pd.Series(["H", "A"])
+    proba = np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])  # columns: A, D, H
+    m = evaluate_probabilities(y, proba, ["A", "D", "H"])
+    assert m["accuracy"] == 1.0
+    assert m["log_loss"] < 1e-6
+
+
+def test_naive_baseline_predicts_majority_class():
+    y_train = pd.Series(["H", "H", "H", "D", "A"])
+    y_test = pd.Series(["H", "A", "H", "D"])
+    m = naive_baseline_metrics(y_train, y_test)
+    assert m["accuracy"] == 0.5  # baseline says "H" every time; 2 of 4 are H
