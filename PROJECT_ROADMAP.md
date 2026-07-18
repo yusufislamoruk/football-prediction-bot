@@ -591,7 +591,7 @@ At a moderate pace (10–12 hours/week, alongside separate parallel ML learning)
 | Phase | Topic | Status | Started | Finished | Notes |
 |---|---|---|---|---|---|
 | 0 | Setup, historical data, cleaning | Done | 2026-07-16 | 2026-07-17 | 6 leagues (added Ligue 1), 5 seasons, 10658 matches |
-| 1 | Feature engineering | Not started | | | |
+| 1 | Feature engineering | Done | 2026-07-18 | 2026-07-18 | ELO + form(5) + H2H; features_v1.csv (10658x37); perturbation leakage tests |
 | 2 | Baseline models + MLflow | Not started | | | |
 | 3 | Time-aware validation | Not started | | | |
 | 4 | Probability calibration | Not started | | | |
