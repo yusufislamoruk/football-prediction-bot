@@ -592,8 +592,8 @@ At a moderate pace (10–12 hours/week, alongside separate parallel ML learning)
 |---|---|---|---|---|---|
 | 0 | Setup, historical data, cleaning | Done | 2026-07-16 | 2026-07-17 | 6 leagues (added Ligue 1), 5 seasons, 10658 matches |
 | 1 | Feature engineering | Done | 2026-07-18 | 2026-07-18 | ELO + form(5) + H2H; features_v1.csv (10658x37); perturbation leakage tests |
-| 2 | Baseline models + MLflow | Not started | | | |
-| 3 | Time-aware validation | Not started | | | |
+| 2 | Baseline models + MLflow | Done | 2026-07-18 | 2026-07-18 | LogReg best: 53.0% acc / 0.988 LL vs naive 43.9% / 1.072; DT overconfidence lesson; 18 MLflow runs |
+| 3 | Time-aware validation | Done | 2026-07-19 | 2026-07-19 | Chronological holdout; LogReg 51.1% / 1.001 vs naive 43.4% / 1.075; random split flattered ~2 pts; see docs/split_comparison.md |
 | 4 | Probability calibration | Not started | | | |
 | 5 | Poisson statistical model | Not started | | | |
 | 6 | SHAP explainability | Not started | | | |
