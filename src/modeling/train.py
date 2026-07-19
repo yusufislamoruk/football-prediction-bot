@@ -15,6 +15,7 @@ from src.modeling.prepare import (
 )
 from src.utils.config import load_config
 from src.utils.logger import get_logger
+from src.validation.time_split import split_train_test_by_time
 
 logger = get_logger(__name__)
 
@@ -23,14 +24,13 @@ MODEL_NAMES = ["logistic_regression", "decision_tree", "random_forest","random_f
 
 def build_model(name: str, random_state: int):
     """Return an untrained model by registry name.
-    
+
     Args:
         name: One of MODEL_NAMES.
         random_state: Seed for reproducibility.
-    
     Returns:
         An unfitted sklearn estimator (or pipeline).
-    
+
     Raises:
         ValueError: If the name is not in the registry.
     """
@@ -47,46 +47,56 @@ def build_model(name: str, random_state: int):
         return RandomForestClassifier(min_samples_leaf=50, random_state=random_state)
     raise ValueError(f"Unknown model name: {name!r}")
 
-def train_and_log(name, X_train, X_test, y_train, y_test, config) -> dict:
-    """Train one model , evaluate on the test set, log the run to MLflow.
-    
+def train_and_log(name, X_train, X_test, y_train, y_test, config, split_name) -> dict:
+    """Train one model, evaluate on the test set, log the run to MLflow.
+
+    Args:
+        split_name: How the train/test split was made ("random" or "time");
+            logged as a param so the two evaluation regimes stay comparable.
+
     Returns:
-        The evulation metrics dict.
+        The evaluation metrics dict.
     """
     model = build_model(name, config["model"]["random_state"])
     model.fit(X_train,y_train)
     proba = model.predict_proba(X_test)
     metrics = evaluate_probabilities(y_test, proba, model.classes_)
 
-    with mlflow.start_run(run_name=name):
+    with mlflow.start_run(run_name=f"{name}_{split_name}"):
         mlflow.log_params({
             "model": name,
             "features": ",".join(FEATURE_COLS),
             "n_train": len(X_train),
             "test_size": config["model"]["test_size"],
             "random_state": config["model"]["random_state"],
-            "split": "random",
+            "split": split_name,
         })
         mlflow.log_metrics(metrics)
-    logger.info("%s: %s", name, metrics)
+    logger.info("%s (%s): %s", name, split_name, metrics)
     return metrics
 
 def main() -> None:
-    """Train the naive baseline and all baseline models, log everything."""
+    """Evaluate the naive baseline and all models under both split regimes."""
     config = load_config()
-    X, y = prepare_matrix(load_feature_set(config))
-    X_train, X_test, y_train, y_test = split_train_test(X,y,config)
+    df = load_feature_set(config)
+    X, y = prepare_matrix(df)
+    dates = df.loc[X.index, "Date"]
+
+    splits = {
+        "random": split_train_test(X, y, config),
+        "time": split_train_test_by_time(X, y, dates, config["model"]["test_size"]),
+    }
 
     mlflow.set_experiment(EXPERIMENT_NAME)
+    for split_name, (X_train, X_test, y_train, y_test) in splits.items():
+        baseline = naive_baseline_metrics(y_train, y_test)
+        with mlflow.start_run(run_name=f"naive_baseline_{split_name}"):
+            mlflow.log_params({"model": "naive_baseline", "split": split_name})
+            mlflow.log_metrics(baseline)
+        logger.info("naive_baseline (%s): %s", split_name, baseline)
 
-    baseline = naive_baseline_metrics(y_train, y_test)
-    with mlflow.start_run(run_name="naive_baseline"):
-        mlflow.log_params({"model": "naive_baseline", "split": "random"})
-        mlflow.log_metrics(baseline)
-    logger.info("naive_baseline: %s", baseline)
-
-    for name in MODEL_NAMES:
-        train_and_log(name, X_train, X_test, y_train, y_test, config)
+        for name in MODEL_NAMES:
+            train_and_log(name, X_train, X_test, y_train, y_test, config, split_name)
 
 if __name__ == "__main__":
     main()
